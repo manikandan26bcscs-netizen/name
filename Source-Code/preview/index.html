@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>CampusFind — Preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #2674d9;
+      --navy: #16345c;
+      --muted: #65758b;
+      --line: #e5ebf3;
+      --page: #f4f7fc;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--navy);
+      font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 760px; min-height: 100vh; margin: auto; padding-bottom: 88px; }
+    .content { padding: 20px 22px 34px; }
+    .topbar { display: flex; align-items: center; gap: 11px; margin-bottom: 34px; }
+    .brand-mark {
+      display: grid; width: 44px; height: 44px; place-items: center;
+      border-radius: 14px; background: var(--blue); color: white; font-size: 23px;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+    .profile-shortcut {
+      margin-left: auto; width: 42px; height: 42px; border: 1px solid var(--line);
+      border-radius: 50%; background: white; color: var(--navy); font-size: 19px;
+    }
+    .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
+    h1 { margin: 10px 0 9px; font-size: clamp(32px, 8vw, 42px); line-height: 1.1; letter-spacing: -1.3px; }
+    .intro, .subheading { color: var(--muted); }
+    .search-wrap { position: relative; margin: 23px 0 24px; }
+    .search-icon { position: absolute; top: 13px; left: 15px; color: var(--blue); font-size: 21px; }
+    #search {
+      width: 100%; padding: 15px 44px; border: 1px solid var(--line);
+      border-radius: 16px; outline: none; background: white; color: var(--navy);
+    }
+    #search:focus, input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #2674d922; outline: none; }
+    .clear-search { display: none; position: absolute; right: 12px; top: 10px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+    h2 { margin: 0 0 11px; font-size: 18px; letter-spacing: -.3px; }
+    .category-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 1px 0 8px; scrollbar-width: thin; }
+    .chip, .filter {
+      flex: 0 0 auto; padding: 9px 13px; border: 1px solid var(--line);
+      border-radius: 12px; background: white; color: var(--navy); font-size: 13px; font-weight: 700;
+    }
+    .chip.active, .filter.active { border-color: var(--blue); background: var(--blue); color: white; }
+    .filters { display: flex; gap: 9px; margin: 12px 0 28px; }
+    .list-heading { display: flex; align-items: center; justify-content: space-between; }
+    #count { color: var(--muted); font-size: 13px; }
+    .items { display: grid; gap: 11px; }
+    .card {
+      display: flex; align-items: center; gap: 13px; padding: 14px;
+      border: 1px solid #e8edf4; border-radius: 18px; background: white;
+      box-shadow: 0 5px 16px #0d2b5008;
+    }
+    .item-icon, .item-photo {
+      display: grid; flex: 0 0 54px; width: 54px; height: 54px; place-items: center;
+      border-radius: 15px; background: #e7f1ff; color: var(--blue); font-size: 25px;
+      object-fit: cover;
+    }
+    .item-info { min-width: 0; flex: 1; }
+    .item-title-row { display: flex; align-items: center; gap: 7px; }
+    .item-title { overflow: hidden; font-size: 15px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { flex: 0 0 auto; padding: 4px 8px; border-radius: 8px; background: #fff2df; color: #bc6b15; font-size: 9px; font-weight: 800; letter-spacing: .5px; }
+    .badge.found, .badge.returned { background: #e4f6f0; color: #16836d; }
+    .item-location, .item-time { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .item-time { color: #8290a3; font-size: 11px; }
+    .return-button { border: 0; padding: 5px 0 0; background: none; color: var(--blue); font-size: 11px; font-weight: 700; }
+    .save-button { border: 0; padding: 8px; background: none; color: #8290a3; font-size: 19px; }
+    .empty { padding: 30px 18px; border: 1px solid var(--line); border-radius: 18px; background: white; text-align: center; }
+    .empty strong { display: block; margin: 8px 0 3px; }
+    .empty p { margin: 0; color: var(--muted); font-size: 13px; }
+    .page-title { margin: 4px 0 6px; font-size: 28px; }
+    .panel { margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: white; }
+    .field { display: grid; gap: 6px; margin: 14px 0; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field input, .field select {
+      width: 100%; min-height: 46px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--navy);
+    }
+    .segmented, .location-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 15px; }
+    .segmented button, .location-options button {
+      padding: 9px 13px; border: 1px solid var(--line); border-radius: 12px;
+      background: white; color: var(--navy); font-weight: 700;
+    }
+    .segmented button.active, .location-options button.active { border-color: var(--blue); background: var(--blue); color: white; }
+    .photo-box {
+      display: grid; min-height: 150px; place-items: center; overflow: hidden;
+      border: 1px dashed #b9c9de; border-radius: 15px; background: #fbfdff; color: var(--muted);
+      text-align: center;
+    }
+    .photo-box img { width: 100%; max-height: 260px; object-fit: contain; }
+    .primary, .secondary {
+      display: inline-flex; min-height: 45px; align-items: center; justify-content: center;
+      gap: 8px; padding: 10px 15px; border: 0; border-radius: 13px; font-weight: 750;
+    }
+    .primary { background: var(--blue); color: white; }
+    .secondary { border: 1px solid var(--line); background: white; color: var(--navy); }
+    .wide { width: 100%; margin-top: 10px; }
+    .bottom-nav {
+      position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; display: flex;
+      justify-content: center; gap: 0; border-top: 1px solid var(--line);
+      background: #ffffffed; backdrop-filter: blur(12px);
+    }
+    .nav-button {
+      display: grid; width: min(25%, 150px); min-height: 66px; place-content: center;
+      gap: 2px; border: 0; background: transparent; color: #718198; font-size: 11px;
+    }
+    .nav-button .nav-icon { font-size: 21px; }
+    .nav-button.active { color: var(--blue); font-weight: 800; }
+    .toast {
+      position: fixed; z-index: 4; right: 18px; bottom: 82px; left: 18px;
+      display: none; max-width: 520px; margin: auto; padding: 13px 16px;
+      border-radius: 14px; background: var(--navy); color: white; box-shadow: 0 8px 28px #10274633;
+    }
+    .preview-note { margin: 18px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    @media (max-width: 480px) {
+      .content { padding-right: 17px; padding-left: 17px; }
+      .card { gap: 10px; padding: 11px; }
+      .item-title { max-width: 46vw; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div id="view"></div>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-button active" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="nav-button" data-tab="search"><span class="nav-icon">⌕</span><span>Search</span></button>
+    <button class="nav-button" data-tab="report"><span class="nav-icon">＋</span><span>Report</span></button>
+    <button class="nav-button" data-tab="profile"><span class="nav-icon">♙</span><span>Profile</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const categories = ['ID cards', 'Wallets', 'Bags', 'Books', 'Mobile phones', 'Keys', 'Watches'];
+    const symbols = { 'ID cards': '▣', Wallets: '▤', Bags: '▱', Books: '▤', 'Mobile phones': '▯', Keys: '⚿', Watches: '◷' };
+    const initialItems = [
+      { name: 'Campus ID card', category: 'ID cards', type: 'lost', location: 'Main Library', time: 'Today, 10:30 AM' },
+      { name: 'Brown leather wallet', category: 'Wallets', type: 'found', location: 'Student Centre', time: 'Today, 9:15 AM' },
+      { name: 'Black backpack', category: 'Bags', type: 'lost', location: 'Science Building', time: 'Today, 8:45 AM' },
+      { name: 'Green notebook', category: 'Books', type: 'found', location: 'Arts Building', time: 'Yesterday, 4:40 PM' },
+      { name: 'Mobile phone', category: 'Mobile phones', type: 'lost', location: 'Classroom', time: 'Yesterday, 2:20 PM' },
+      { name: 'Key ring with red tag', category: 'Keys', type: 'found', location: 'Playground', time: 'Yesterday, 11:05 AM' },
+      { name: 'Silver wristwatch', category: 'Watches', type: 'lost', location: 'Parking area', time: 'Monday, 3:15 PM' }
+    ];
+    let storageWarning = '';
+    function loadLocalData(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.error(`Could not read ${key} from local storage.`, error);
+        storageWarning = 'Some saved preview data could not be read.';
+        return fallback;
+      }
+    }
+    const storedData = loadLocalData('campusfind-data', {});
+    const state = {
+      tab: 'home',
+      query: '',
+      filter: 'All items',
+      category: 'All categories',
+      reportType: 'lost',
+      photo: '',
+      items: Array.isArray(storedData.items) ? storedData.items : [...initialItems],
+      reports: Array.isArray(storedData.reports) ? storedData.reports : [],
+      returned: new Set(Array.isArray(storedData.returned) ? storedData.returned : []),
+      saved: new Set(Array.isArray(storedData.saved) ? storedData.saved : []),
+      profile: loadLocalData('campusfind-profile', { name: '', email: '', department: '' })
+    };
+    const view = document.getElementById('view');
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.style.display = 'block';
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem('campusfind-data', JSON.stringify({
+          items: state.items,
+          reports: state.reports,
+          returned: [...state.returned],
+          saved: [...state.saved]
+        }));
+      } catch (error) {
+        console.error('Could not save CampusFind preview data.', error);
+        toast('Could not save changes in this browser. Try a smaller photo.');
+      }
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'search') setTimeout(() => document.getElementById('search')?.focus(), 180);
+    }
+
+    function render() {
+      if (state.tab === 'report') return renderReport();
+      if (state.tab === 'profile') return renderProfile();
+      renderListings();
+    }
+
+    function renderListings() {
+      const matches = state.items.filter(item =>
+        item.name.toLowerCase().includes(state.query.trim().toLowerCase()) &&
+        (state.filter === 'All items' || item.type === state.filter.toLowerCase()) &&
+        (state.category === 'All categories' || item.category === state.category)
+      );
+      const isSearch = state.tab === 'search';
+      view.innerHTML = `<section class="content">
+        ${isSearch
+          ? `<h1 class="page-title">Search listings</h1><div class="intro">Find lost and found items around campus.</div>`
+          : `<header class="topbar"><div class="brand-mark">⌖</div><div class="brand">CampusFind</div><button class="profile-shortcut" aria-label="Open profile">♙</button></header>
+             <div class="eyebrow">⌖ &nbsp; YOUR CAMPUS COMMUNITY</div><h1>Lost something?<br>Let’s find it.</h1>
+             <div class="intro">Search campus listings or help someone find their item.</div>`}
+        <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Search items by name" value="${escapeHtml(state.query)}" aria-label="Search items by name">
+          <button class="clear-search" aria-label="Clear search" style="display:${state.query ? 'block' : 'none'}">×</button></div>
+        <h2>Browse categories</h2><div class="category-scroll">
+          ${['All categories', ...categories].map(category => `<button class="chip ${state.category === category ? 'active' : ''}" data-category="${escapeHtml(category)}">${category === 'All categories' ? '' : `${symbols[category]} &nbsp;`}${escapeHtml(category)}</button>`).join('')}
+        </div>
+        <div class="filters">${['All items', 'Lost', 'Found'].map(filter => `<button class="filter ${state.filter === filter ? 'active' : ''}" data-filter="${filter}">${filter}</button>`).join('')}</div>
+        <div class="list-heading"><h2>Recent listings</h2><span id="count">${matches.length} ${matches.length === 1 ? 'item' : 'items'}</span></div>
+        <div class="items">${matches.length ? matches.map(itemCard).join('') : `<div class="empty"><span style="font-size:26px">⌕</span><strong>No matching items</strong><p>Try another name or switch the filter.</p></div>`}</div>
+        <p class="preview-note">Local preview · sample listings · reports stay in this browser session</p>
+      </section>`;
+
+      document.querySelector('.profile-shortcut')?.addEventListener('click', () => setTab('profile'));
+      document.getElementById('search').addEventListener('input', event => { state.query = event.target.value; renderListings(); const input = document.getElementById('search'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); });
+      document.querySelector('.clear-search')?.addEventListener('click', () => { state.query = ''; renderListings(); });
+      document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => { state.category = button.dataset.category; renderListings(); }));
+      document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { state.filter = button.dataset.filter; renderListings(); }));
+      document.querySelectorAll('[data-return]').forEach(button => button.addEventListener('click', () => {
+        const key = button.dataset.return;
+        state.returned.has(key) ? state.returned.delete(key) : state.returned.add(key);
+        saveAppData();
+        renderListings();
+      }));
+      document.querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', () => {
+        const key = button.dataset.save;
+        state.saved.has(key) ? state.saved.delete(key) : state.saved.add(key);
+        saveAppData();
+        renderListings();
+      }));
+    }
+
+    function itemCard(item) {
+      const key = `${item.name}|${item.time}`;
+      const returned = state.returned.has(key);
+      const status = returned ? 'returned' : item.type;
+      return `<article class="card">
+        ${item.photo ? `<img class="item-photo" src="${item.photo}" alt="">` : `<div class="item-icon">${symbols[item.category] || '◇'}</div>`}
+        <div class="item-info"><div class="item-title-row"><span class="item-title">${escapeHtml(item.name)}</span><span class="badge ${status}">${status.toUpperCase()}</span></div>
+          <div class="item-location">⌖ &nbsp;${escapeHtml(item.location)}</div><div class="item-time">${escapeHtml(item.time)}</div>
+          <button class="return-button" data-return="${escapeHtml(key)}">${returned ? '↶ Undo return' : '↩ Mark returned'}</button>
+        </div><button class="save-button" data-save="${escapeHtml(key)}" aria-label="Save item">${state.saved.has(key) ? '🔖' : '♧'}</button>
+      </article>`;
+    }
+
+    function renderReport() {
+      view.innerHTML = `<section class="content"><h1 class="page-title">Report an item</h1><div class="intro">Help reunite an item with its owner.</div>
+        <form class="panel" id="report-form"><label>Is it lost or found?</label>
+          <div class="segmented">${['lost', 'found'].map(type => `<button type="button" class="${state.reportType === type ? 'active' : ''}" data-type="${type}">${type === 'lost' ? '⌕ Lost' : '♡ Found'}</button>`).join('')}</div>
+          <div class="field"><label for="item-name">Item name</label><input id="item-name" required placeholder="e.g. Black backpack"></div>
+          <div class="field"><label for="item-category">Category</label><select id="item-category">${categories.map(category => `<option>${category}</option>`).join('')}</select></div>
+          <div class="field"><label>College location</label><div class="location-options">${['Library', 'Classroom', 'Playground', 'Parking area'].map(location => `<button type="button" data-location="${location}">${location}</button>`).join('')}</div></div>
+          <div class="field"><label for="item-location">Location details</label><input id="item-location" required placeholder="Choose above or enter a room/floor"></div>
+          <div class="field"><label for="item-date">Date</label><input id="item-date" type="date" required value="${new Date().toISOString().slice(0, 10)}" max="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="field"><label for="item-time">Time</label><input id="item-time" type="time" required value="${new Date().toTimeString().slice(0, 5)}"></div>
+          <div class="field"><label for="item-photo">Photo (optional)</label><div class="photo-box" id="photo-box"><span>${state.photo ? `<img src="${state.photo}" alt="Selected item photo">` : '▧<br>Add a photo from your device'}</span></div><input id="item-photo" type="file" accept="image/*"></div>
+          <button class="primary wide" type="submit">＋ &nbsp; Post listing</button>
+        </form></section>`;
+      document.querySelectorAll('[data-type]').forEach(button => button.addEventListener('click', () => { state.reportType = button.dataset.type; renderReport(); }));
+      document.querySelectorAll('[data-location]').forEach(button => button.addEventListener('click', () => {
+        document.querySelectorAll('[data-location]').forEach(chip => chip.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById('item-location').value = button.dataset.location;
+      }));
+      document.getElementById('item-photo').addEventListener('change', event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          event.target.value = '';
+          toast('Choose a photo smaller than 10 MB.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => toast('Could not read that photo. Try another image.');
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => toast('Could not open that photo. Try another image.');
+          image.onload = () => {
+            const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+            state.photo = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('photo-box').innerHTML = `<img src="${state.photo}" alt="Selected item photo">`;
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('report-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const date = new Date(`${document.getElementById('item-date').value}T${document.getElementById('item-time').value}`);
+        const item = {
+          name: document.getElementById('item-name').value.trim(),
+          category: document.getElementById('item-category').value,
+          type: state.reportType,
+          location: document.getElementById('item-location').value.trim(),
+          time: `${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}, ${date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`,
+          photo: state.photo
+        };
+        state.items.unshift(item);
+        state.reports.unshift(item);
+        state.query = ''; state.filter = 'All items'; state.category = 'All categories'; state.photo = '';
+        saveAppData();
+        setTab('home');
+        toast(`New ${item.type} item added: ${item.name}`);
+      });
+    }
+
+    function renderProfile() {
+      view.innerHTML = `<section class="content"><h1 class="page-title">Student profile</h1>
+        <div class="panel"><h2>Your campus profile</h2><p class="subheading">Add your details so students know who to contact.</p>
+          <form id="profile-form">
+            <div class="field"><label for="student-name">Name</label><input id="student-name" required value="${escapeHtml(state.profile.name)}" placeholder="Your name"></div>
+            <div class="field"><label for="student-email">Email</label><input id="student-email" type="email" required value="${escapeHtml(state.profile.email)}" placeholder="you@college.edu"></div>
+            <div class="field"><label for="student-department">Department</label><input id="student-department" required value="${escapeHtml(state.profile.department)}" placeholder="Your department"></div>
+            <button class="primary wide" type="submit">Save profile</button>
+          </form></div>
+        <div class="list-heading" style="margin-top:28px"><h2>My submitted reports</h2><span id="count">${state.reports.length}</span></div>
+        <div class="items">${state.reports.length ? state.reports.map(itemCard).join('') : `<div class="empty"><span style="font-size:26px">▤</span><strong>No reports yet</strong><p>Items you report will show up here.</p></div>`}</div>
+        <p class="preview-note">Local preview · profile saved in this browser only</p></section>`;
+      document.getElementById('profile-form').addEventListener('submit', event => {
+        event.preventDefault();
+        state.profile = {
+          name: document.getElementById('student-name').value.trim(),
+          email: document.getElementById('student-email').value.trim(),
+          department: document.getElementById('student-department').value.trim()
+        };
+        try {
+          localStorage.setItem('campusfind-profile', JSON.stringify(state.profile));
+        } catch (error) {
+          console.error('Could not save the CampusFind profile.', error);
+          toast('Could not save your profile in this browser.');
+          return;
+        }
+        toast('Profile saved in this browser.');
+      });
+    }
+
+    document.querySelectorAll('.nav-button').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
+    render();
+    if (storageWarning) toast(storageWarning);
+  </script>
+</body>
+</html>
